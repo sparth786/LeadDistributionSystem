@@ -5,6 +5,7 @@ using LeadDistribution.Application.Validation;
 using LeadDistribution.Infrastructure.DeliveryServices;
 using LeadDistribution.Infrastructure.Factories;
 using LeadDistribution.Infrastructure.Repositories;
+using LeadDistribution.Infrastructure.Security;
 
 namespace LeadDistribution.API.DependencyInjection
 {
@@ -25,6 +26,7 @@ namespace LeadDistribution.API.DependencyInjection
 
 			// Factory
 			services.AddScoped<IDeliveryFactory, DeliveryFactory>();
+			services.AddSingleton<ISecretEncryptionService, AesSecretEncryptionService>();
 
 			// Delivery Services
 			services.AddScoped<EmailDeliveryService>();

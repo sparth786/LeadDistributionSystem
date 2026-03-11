@@ -7,10 +7,14 @@ namespace LeadDistribution.Application.Services
 	public class ClientManagementService
 	{
 		private readonly IClientRepository _clientRepository;
+		private readonly ISecretEncryptionService _secretEncryptionService;
 
-		public ClientManagementService(IClientRepository clientRepository)
+		public ClientManagementService(
+			IClientRepository clientRepository,
+			ISecretEncryptionService secretEncryptionService)
 		{
 			_clientRepository = clientRepository;
+			_secretEncryptionService = secretEncryptionService;
 		}
 
 		public async Task<List<ClientResponse>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -55,7 +59,7 @@ namespace LeadDistribution.Application.Services
 			return ToResponse(client);
 		}
 
-		private static void Apply(Client client, UpsertClientRequest request)
+		private void Apply(Client client, UpsertClientRequest request)
 		{
 			client.ClientName = request.ClientName.Trim();
 			client.DeliveryMethod = request.DeliveryMethod.Trim();
@@ -123,7 +127,7 @@ namespace LeadDistribution.Application.Services
 					: request.EmailDeliveryConfig.Username.Trim();
 				client.EmailDeliveryConfig.Password = string.IsNullOrWhiteSpace(request.EmailDeliveryConfig.Password)
 					? null
-					: request.EmailDeliveryConfig.Password;
+					: _secretEncryptionService.Protect(request.EmailDeliveryConfig.Password);
 				client.EmailDeliveryConfig.FromEmail = request.EmailDeliveryConfig.FromEmail.Trim();
 				client.EmailDeliveryConfig.ToEmail = request.EmailDeliveryConfig.ToEmail.Trim();
 			}
@@ -144,7 +148,7 @@ namespace LeadDistribution.Application.Services
 				client.SftpDeliveryConfig.Host = request.SftpDeliveryConfig.Host.Trim();
 				client.SftpDeliveryConfig.Port = request.SftpDeliveryConfig.Port;
 				client.SftpDeliveryConfig.Username = request.SftpDeliveryConfig.Username.Trim();
-				client.SftpDeliveryConfig.Password = request.SftpDeliveryConfig.Password;
+				client.SftpDeliveryConfig.Password = _secretEncryptionService.Protect(request.SftpDeliveryConfig.Password);
 				client.SftpDeliveryConfig.RemotePath = request.SftpDeliveryConfig.RemotePath.Trim();
 			}
 
@@ -159,7 +163,7 @@ namespace LeadDistribution.Application.Services
 					ApiToken = string.Empty,
 					AuthHeaderName = "Authorization"
 				};
-				client.APIDeliveryConfig.ApiToken = request.APIDeliveryConfig.ApiToken.Trim();
+				client.APIDeliveryConfig.ApiToken = _secretEncryptionService.Protect(request.APIDeliveryConfig.ApiToken.Trim());
 				client.APIDeliveryConfig.AuthHeaderName = request.APIDeliveryConfig.AuthHeaderName.Trim();
 				client.APIDeliveryConfig.AuthScheme = string.IsNullOrWhiteSpace(request.APIDeliveryConfig.AuthScheme)
 					? null
@@ -167,7 +171,7 @@ namespace LeadDistribution.Application.Services
 			}
 		}
 
-		private static ClientResponse ToResponse(Client client)
+		private ClientResponse ToResponse(Client client)
 		{
 			return new ClientResponse
 			{
@@ -202,7 +206,9 @@ namespace LeadDistribution.Application.Services
 						SmtpPort = client.EmailDeliveryConfig.SmtpPort,
 						UseSsl = client.EmailDeliveryConfig.UseSsl,
 						Username = client.EmailDeliveryConfig.Username,
-						Password = client.EmailDeliveryConfig.Password,
+						Password = string.IsNullOrWhiteSpace(client.EmailDeliveryConfig.Password)
+							? client.EmailDeliveryConfig.Password
+							: _secretEncryptionService.Unprotect(client.EmailDeliveryConfig.Password),
 						FromEmail = client.EmailDeliveryConfig.FromEmail,
 						ToEmail = client.EmailDeliveryConfig.ToEmail
 					},
@@ -213,14 +219,14 @@ namespace LeadDistribution.Application.Services
 						Host = client.SftpDeliveryConfig.Host,
 						Port = client.SftpDeliveryConfig.Port,
 						Username = client.SftpDeliveryConfig.Username,
-						Password = client.SftpDeliveryConfig.Password,
+						Password = _secretEncryptionService.Unprotect(client.SftpDeliveryConfig.Password),
 						RemotePath = client.SftpDeliveryConfig.RemotePath
 					},
 				APIDeliveryConfig = client.APIDeliveryConfig is null
 					? null
 					: new ClientAPIDeliveryConfigResponse
 					{
-						ApiToken = client.APIDeliveryConfig.ApiToken,
+						ApiToken = _secretEncryptionService.Unprotect(client.APIDeliveryConfig.ApiToken),
 						AuthHeaderName = client.APIDeliveryConfig.AuthHeaderName,
 						AuthScheme = client.APIDeliveryConfig.AuthScheme
 					}

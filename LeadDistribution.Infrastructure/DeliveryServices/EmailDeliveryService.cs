@@ -1,5 +1,6 @@
 using LeadDistribution.Application.Interfaces;
 using LeadDistribution.Domain.Entities;
+using LeadDistribution.Infrastructure.Security;
 using System.Net;
 using System.Net.Mail;
 
@@ -7,6 +8,18 @@ namespace LeadDistribution.Infrastructure.DeliveryServices
 {
 	public class EmailDeliveryService : IDeliveryService
 	{
+		private readonly ISecretEncryptionService _secretEncryptionService;
+
+		public EmailDeliveryService()
+			: this(new NoOpSecretEncryptionService())
+		{
+		}
+
+		public EmailDeliveryService(ISecretEncryptionService secretEncryptionService)
+		{
+			_secretEncryptionService = secretEncryptionService;
+		}
+
 		public async Task SendLeadAsync(Lead lead, Client client)
 		{
 			var payload = DeliveryPayloadFactory.Create(lead, client);
@@ -40,7 +53,11 @@ namespace LeadDistribution.Infrastructure.DeliveryServices
 			};
 			if (!string.IsNullOrWhiteSpace(config.Username))
 			{
-				smtp.Credentials = new NetworkCredential(config.Username, config.Password ?? string.Empty);
+				var decryptedPassword = string.IsNullOrWhiteSpace(config.Password)
+					? string.Empty
+					: _secretEncryptionService.Unprotect(config.Password);
+
+				smtp.Credentials = new NetworkCredential(config.Username, decryptedPassword);
 			}
 			await smtp.SendMailAsync(message);
 		}

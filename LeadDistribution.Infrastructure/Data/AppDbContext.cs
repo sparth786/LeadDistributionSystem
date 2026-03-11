@@ -294,7 +294,7 @@ namespace LeadDistribution.Infrastructure.Data
 					SmtpPort = 2525,
 					UseSsl = false,
 					Username = "qa-user",
-					Password = "qa-pass",
+					Password = "enc:v1:JaD1xDlm0QWv57G8A1p1Pw==:foAOvPM7vfuaL59owZ5j6Q==",
 					FromEmail = "leads@test.local",
 					ToEmail = "client-email@test.local"
 				});
@@ -315,7 +315,7 @@ namespace LeadDistribution.Infrastructure.Data
 					Host = "127.0.0.1",
 					Port = 22,
 					Username = "qa-user",
-					Password = "qa-pass",
+					Password = "enc:v1:JaD1xDlm0QWv57G8A1p1Pw==:foAOvPM7vfuaL59owZ5j6Q==",
 					RemotePath = "/incoming/leads"
 				});
 
@@ -323,7 +323,7 @@ namespace LeadDistribution.Infrastructure.Data
 				new ClientAPIDeliveryConfig
 				{
 					ClientId = 100,
-					ApiToken = "qa-api-token",
+					ApiToken = "enc:v1:8FI/C5dozplZLpv8WA0d9w==:IBP5UdS6vvvRKbGygqbPvQ==",
 					AuthHeaderName = "Authorization",
 					AuthScheme = "Bearer"
 				});

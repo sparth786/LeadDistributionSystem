@@ -1,5 +1,6 @@
 using LeadDistribution.Application.Interfaces;
 using LeadDistribution.Domain.Entities;
+using LeadDistribution.Infrastructure.Security;
 using System.Net.Http.Headers;
 using System.Text;
 
@@ -8,10 +9,17 @@ namespace LeadDistribution.Infrastructure.DeliveryServices
 	public class ApiDeliveryService : IDeliveryService
 	{
 		private readonly HttpClient _http;
+		private readonly ISecretEncryptionService _secretEncryptionService;
 
 		public ApiDeliveryService(HttpClient http)
+			: this(http, new NoOpSecretEncryptionService())
+		{
+		}
+
+		public ApiDeliveryService(HttpClient http, ISecretEncryptionService secretEncryptionService)
 		{
 			_http = http;
+			_secretEncryptionService = secretEncryptionService;
 		}
 
 		public async Task SendLeadAsync(Lead lead, Client client)
@@ -34,7 +42,7 @@ namespace LeadDistribution.Infrastructure.DeliveryServices
 			}
 
 			var headerName = config.AuthHeaderName.Trim();
-			var token = config.ApiToken.Trim();
+			var token = _secretEncryptionService.Unprotect(config.ApiToken).Trim();
 
 			if (headerName.Equals("Authorization", StringComparison.OrdinalIgnoreCase))
 			{

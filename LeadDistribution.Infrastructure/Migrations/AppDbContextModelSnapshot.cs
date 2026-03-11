@@ -112,7 +112,7 @@ namespace LeadDistribution.Infrastructure.Migrations
                         new
                         {
                             ClientId = 100,
-                            ApiToken = "qa-api-token",
+                            ApiToken = "enc:v1:8FI/C5dozplZLpv8WA0d9w==:IBP5UdS6vvvRKbGygqbPvQ==",
                             AuthHeaderName = "Authorization",
                             AuthScheme = "Bearer"
                         });
@@ -194,7 +194,7 @@ namespace LeadDistribution.Infrastructure.Migrations
                         {
                             ClientId = 1,
                             FromEmail = "leads@test.local",
-                            Password = "qa-pass",
+                            Password = "enc:v1:JaD1xDlm0QWv57G8A1p1Pw==:foAOvPM7vfuaL59owZ5j6Q==",
                             SmtpHost = "smtp.test.local",
                             SmtpPort = 2525,
                             ToEmail = "client-email@test.local",
@@ -240,7 +240,7 @@ namespace LeadDistribution.Infrastructure.Migrations
                         {
                             ClientId = 3,
                             Host = "127.0.0.1",
-                            Password = "qa-pass",
+                            Password = "enc:v1:JaD1xDlm0QWv57G8A1p1Pw==:foAOvPM7vfuaL59owZ5j6Q==",
                             Port = 22,
                             RemotePath = "/incoming/leads",
                             Username = "qa-user"
