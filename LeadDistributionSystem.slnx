@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="LeadDistribution.Application.Tests/LeadDistribution.Application.Tests.csproj" />
+  <Project Path="LeadDistribution.Application/LeadDistribution.Application.csproj" />
+  <Project Path="LeadDistribution.Domain/LeadDistribution.Domain.csproj" />
+  <Project Path="LeadDistribution.Infrastructure/LeadDistribution.Infrastructure.csproj" />
+  <Project Path="LeadDistribution.Worker/LeadDistribution.Worker.csproj" Id="a05ef81a-9526-4270-9764-af311a2854d7" />
+  <Project Path="LeadDistributionSystem/LeadDistribution.API.csproj" />
+</Solution>

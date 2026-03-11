@@ -1,0 +1,19 @@
+@LeadDistributionApi_HostAddress = http://localhost:5032
+
+POST {{LeadDistributionApi_HostAddress}}/api/leads
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "phone": "+1-555-0101",
+  "source": "Website"
+}
+
+###
+
+POST {{LeadDistributionApi_HostAddress}}/api/leads/process
+Accept: application/json
+
+###
