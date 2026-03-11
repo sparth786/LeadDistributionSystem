@@ -19,6 +19,7 @@ namespace LeadDistribution.Infrastructure.Data
 		public DbSet<ClientBlobDeliveryConfig> ClientBlobDeliveryConfigs { get; set; }
 		public DbSet<ClientEmailDeliveryConfig> ClientEmailDeliveryConfigs { get; set; }
 		public DbSet<ClientSftpDeliveryConfig> ClientSftpDeliveryConfigs { get; set; }
+		public DbSet<ClientAPIDeliveryConfig> ClientAPIDeliveryConfigs { get; set; }
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
@@ -188,6 +189,33 @@ namespace LeadDistribution.Infrastructure.Data
 				.HasMaxLength(1000)
 				.IsRequired();
 
+			modelBuilder.Entity<Client>()
+				.HasOne(x => x.APIDeliveryConfig)
+				.WithOne(x => x.Client)
+				.HasForeignKey<ClientAPIDeliveryConfig>(x => x.ClientId)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<ClientAPIDeliveryConfig>()
+				.HasKey(x => x.ClientId);
+
+			modelBuilder.Entity<ClientAPIDeliveryConfig>()
+				.Property(x => x.ClientId)
+				.ValueGeneratedNever();
+
+			modelBuilder.Entity<ClientAPIDeliveryConfig>()
+				.Property(x => x.ApiToken)
+				.HasMaxLength(1000)
+				.IsRequired();
+
+			modelBuilder.Entity<ClientAPIDeliveryConfig>()
+				.Property(x => x.AuthHeaderName)
+				.HasMaxLength(100)
+				.IsRequired();
+
+			modelBuilder.Entity<ClientAPIDeliveryConfig>()
+				.Property(x => x.AuthScheme)
+				.HasMaxLength(50);
+
 			modelBuilder.Entity<Client>().HasData(
 				new Client
 				{
@@ -212,6 +240,14 @@ namespace LeadDistribution.Infrastructure.Data
 					DeliveryMethod = "SFTP",
 					Format = "XML",
 					Endpoint = null
+				},
+				new Client
+				{
+					ClientId = 100,
+					ClientName = "API QA Client",
+					DeliveryMethod = "API",
+					Format = "JSON",
+					Endpoint = "https://api.test.local/leads"
 				});
 
 			modelBuilder.Entity<ClientValidationPolicy>().HasData(
@@ -232,6 +268,12 @@ namespace LeadDistribution.Infrastructure.Data
 					ClientId = 3,
 					RequireEmail = true,
 					RequirePhone = true
+				},
+				new ClientValidationPolicy
+				{
+					ClientId = 100,
+					RequireEmail = true,
+					RequirePhone = false
 				});
 
 			modelBuilder.Entity<ClientValidationAllowedSource>().HasData(
@@ -240,7 +282,9 @@ namespace LeadDistribution.Infrastructure.Data
 				new ClientValidationAllowedSource { Id = 3, ClientId = 2, Source = "FacebookAds" },
 				new ClientValidationAllowedSource { Id = 4, ClientId = 2, Source = "PartnerReferral" },
 				new ClientValidationAllowedSource { Id = 5, ClientId = 3, Source = "Web" },
-				new ClientValidationAllowedSource { Id = 6, ClientId = 3, Source = "Organic" });
+				new ClientValidationAllowedSource { Id = 6, ClientId = 3, Source = "Organic" },
+				new ClientValidationAllowedSource { Id = 1001, ClientId = 100, Source = "Web" },
+				new ClientValidationAllowedSource { Id = 1002, ClientId = 100, Source = "Organic" });
 
 			modelBuilder.Entity<ClientEmailDeliveryConfig>().HasData(
 				new ClientEmailDeliveryConfig
@@ -273,6 +317,15 @@ namespace LeadDistribution.Infrastructure.Data
 					Username = "qa-user",
 					Password = "qa-pass",
 					RemotePath = "/incoming/leads"
+				});
+
+			modelBuilder.Entity<ClientAPIDeliveryConfig>().HasData(
+				new ClientAPIDeliveryConfig
+				{
+					ClientId = 100,
+					ApiToken = "qa-api-token",
+					AuthHeaderName = "Authorization",
+					AuthScheme = "Bearer"
 				});
 
 			modelBuilder.Entity<LeadClient>()

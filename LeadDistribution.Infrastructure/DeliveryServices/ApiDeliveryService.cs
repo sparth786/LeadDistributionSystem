@@ -1,5 +1,6 @@
 using LeadDistribution.Application.Interfaces;
 using LeadDistribution.Domain.Entities;
+using System.Net.Http.Headers;
 using System.Text;
 
 namespace LeadDistribution.Infrastructure.DeliveryServices
@@ -25,6 +26,25 @@ namespace LeadDistribution.Infrastructure.DeliveryServices
 			{
 				Content = new StringContent(payload.Content, Encoding.UTF8, payload.ContentType)
 			};
+
+			var config = client.APIDeliveryConfig;
+			if (config is null || string.IsNullOrWhiteSpace(config.ApiToken) || string.IsNullOrWhiteSpace(config.AuthHeaderName))
+			{
+				throw new InvalidOperationException($"Client '{client.ClientName}' requires a valid API delivery config.");
+			}
+
+			var headerName = config.AuthHeaderName.Trim();
+			var token = config.ApiToken.Trim();
+
+			if (headerName.Equals("Authorization", StringComparison.OrdinalIgnoreCase))
+			{
+				var scheme = string.IsNullOrWhiteSpace(config.AuthScheme) ? "Bearer" : config.AuthScheme.Trim();
+				request.Headers.Authorization = new AuthenticationHeaderValue(scheme, token);
+			}
+			else
+			{
+				request.Headers.TryAddWithoutValidation(headerName, token);
+			}
 
 			var response = await _http.SendAsync(request);
 			response.EnsureSuccessStatusCode();

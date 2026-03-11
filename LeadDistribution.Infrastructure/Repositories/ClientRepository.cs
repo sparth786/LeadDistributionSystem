@@ -22,6 +22,7 @@ namespace LeadDistribution.Infrastructure.Repositories
 				.Include(x => x.BlobDeliveryConfig)
 				.Include(x => x.EmailDeliveryConfig)
 				.Include(x => x.SftpDeliveryConfig)
+				.Include(x => x.APIDeliveryConfig)
 				.ToListAsync(cancellationToken);
 		}
 
@@ -33,6 +34,7 @@ namespace LeadDistribution.Infrastructure.Repositories
 				.Include(x => x.BlobDeliveryConfig)
 				.Include(x => x.EmailDeliveryConfig)
 				.Include(x => x.SftpDeliveryConfig)
+				.Include(x => x.APIDeliveryConfig)
 				.OrderBy(x => x.ClientId)
 				.ToListAsync(cancellationToken);
 		}
@@ -45,6 +47,7 @@ namespace LeadDistribution.Infrastructure.Repositories
 				.Include(x => x.BlobDeliveryConfig)
 				.Include(x => x.EmailDeliveryConfig)
 				.Include(x => x.SftpDeliveryConfig)
+				.Include(x => x.APIDeliveryConfig)
 				.FirstOrDefaultAsync(x => x.ClientId == clientId, cancellationToken);
 		}
 

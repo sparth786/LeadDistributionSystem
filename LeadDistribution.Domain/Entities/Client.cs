@@ -11,6 +11,7 @@ namespace LeadDistribution.Domain.Entities
 		public ClientBlobDeliveryConfig? BlobDeliveryConfig { get; set; }
 		public ClientEmailDeliveryConfig? EmailDeliveryConfig { get; set; }
 		public ClientSftpDeliveryConfig? SftpDeliveryConfig { get; set; }
+		public ClientAPIDeliveryConfig? APIDeliveryConfig { get; set; }
 
 		public ICollection<LeadClient> LeadClients { get; set; } = new List<LeadClient>();
 	}

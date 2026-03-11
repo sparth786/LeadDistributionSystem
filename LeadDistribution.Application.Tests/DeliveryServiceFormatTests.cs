@@ -83,7 +83,14 @@ public class DeliveryServiceFormatTests
 			ClientId = 1,
 			ClientName = "ClientA",
 			DeliveryMethod = "API",
-			Format = format
+			Format = format,
+			APIDeliveryConfig = new ClientAPIDeliveryConfig
+			{
+				ClientId = 1,
+				ApiToken = "test-token",
+				AuthHeaderName = "Authorization",
+				AuthScheme = "Bearer"
+			}
 		};
 	}
 

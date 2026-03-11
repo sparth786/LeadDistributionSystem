@@ -147,6 +147,24 @@ namespace LeadDistribution.Application.Services
 				client.SftpDeliveryConfig.Password = request.SftpDeliveryConfig.Password;
 				client.SftpDeliveryConfig.RemotePath = request.SftpDeliveryConfig.RemotePath.Trim();
 			}
+
+			if (request.APIDeliveryConfig is null)
+			{
+				client.APIDeliveryConfig = null;
+			}
+			else
+			{
+				client.APIDeliveryConfig ??= new ClientAPIDeliveryConfig
+				{
+					ApiToken = string.Empty,
+					AuthHeaderName = "Authorization"
+				};
+				client.APIDeliveryConfig.ApiToken = request.APIDeliveryConfig.ApiToken.Trim();
+				client.APIDeliveryConfig.AuthHeaderName = request.APIDeliveryConfig.AuthHeaderName.Trim();
+				client.APIDeliveryConfig.AuthScheme = string.IsNullOrWhiteSpace(request.APIDeliveryConfig.AuthScheme)
+					? null
+					: request.APIDeliveryConfig.AuthScheme.Trim();
+			}
 		}
 
 		private static ClientResponse ToResponse(Client client)
@@ -197,6 +215,14 @@ namespace LeadDistribution.Application.Services
 						Username = client.SftpDeliveryConfig.Username,
 						Password = client.SftpDeliveryConfig.Password,
 						RemotePath = client.SftpDeliveryConfig.RemotePath
+					},
+				APIDeliveryConfig = client.APIDeliveryConfig is null
+					? null
+					: new ClientAPIDeliveryConfigResponse
+					{
+						ApiToken = client.APIDeliveryConfig.ApiToken,
+						AuthHeaderName = client.APIDeliveryConfig.AuthHeaderName,
+						AuthScheme = client.APIDeliveryConfig.AuthScheme
 					}
 			};
 		}

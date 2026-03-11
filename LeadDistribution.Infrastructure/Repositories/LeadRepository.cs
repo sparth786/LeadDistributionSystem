@@ -33,6 +33,8 @@ namespace LeadDistribution.Infrastructure.Repositories
 				.ThenInclude(x => x.EmailDeliveryConfig)
 				.Include(x => x.Client)
 				.ThenInclude(x => x.SftpDeliveryConfig)
+				.Include(x => x.Client)
+				.ThenInclude(x => x.APIDeliveryConfig)
 				.Where(x => x.Status == LeadClientStatuses.Pending && (x.NextAttemptDate == null || x.NextAttemptDate <= utcNow))
 				.ToListAsync(cancellationToken);
 		}

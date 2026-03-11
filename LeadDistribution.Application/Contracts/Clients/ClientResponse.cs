@@ -11,5 +11,6 @@ namespace LeadDistribution.Application.Contracts.Clients
 		public ClientBlobDeliveryConfigResponse? BlobDeliveryConfig { get; set; }
 		public ClientEmailDeliveryConfigResponse? EmailDeliveryConfig { get; set; }
 		public ClientSftpDeliveryConfigResponse? SftpDeliveryConfig { get; set; }
+		public ClientAPIDeliveryConfigResponse? APIDeliveryConfig { get; set; }
 	}
 }

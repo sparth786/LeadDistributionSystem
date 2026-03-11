@@ -74,6 +74,47 @@ namespace LeadDistribution.Infrastructure.Migrations
                             ClientName = "SFTP QA Client",
                             DeliveryMethod = "SFTP",
                             Format = "XML"
+                        },
+                        new
+                        {
+                            ClientId = 100,
+                            ClientName = "API QA Client",
+                            DeliveryMethod = "API",
+                            Endpoint = "https://api.test.local/leads",
+                            Format = "JSON"
+                        });
+                });
+
+            modelBuilder.Entity("LeadDistribution.Domain.Entities.ClientAPIDeliveryConfig", b =>
+                {
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ApiToken")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("AuthHeaderName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("AuthScheme")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("ClientId");
+
+                    b.ToTable("ClientAPIDeliveryConfigs");
+
+                    b.HasData(
+                        new
+                        {
+                            ClientId = 100,
+                            ApiToken = "qa-api-token",
+                            AuthHeaderName = "Authorization",
+                            AuthScheme = "Bearer"
                         });
                 });
 
@@ -265,6 +306,18 @@ namespace LeadDistribution.Infrastructure.Migrations
                             Id = 6,
                             ClientId = 3,
                             Source = "Organic"
+                        },
+                        new
+                        {
+                            Id = 1001,
+                            ClientId = 100,
+                            Source = "Web"
+                        },
+                        new
+                        {
+                            Id = 1002,
+                            ClientId = 100,
+                            Source = "Organic"
                         });
                 });
 
@@ -301,6 +354,12 @@ namespace LeadDistribution.Infrastructure.Migrations
                             ClientId = 3,
                             RequireEmail = true,
                             RequirePhone = true
+                        },
+                        new
+                        {
+                            ClientId = 100,
+                            RequireEmail = true,
+                            RequirePhone = false
                         });
                 });
 
@@ -392,6 +451,17 @@ namespace LeadDistribution.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LeadDistribution.Domain.Entities.ClientAPIDeliveryConfig", b =>
+                {
+                    b.HasOne("LeadDistribution.Domain.Entities.Client", "Client")
+                        .WithOne("APIDeliveryConfig")
+                        .HasForeignKey("LeadDistribution.Domain.Entities.ClientAPIDeliveryConfig", "ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+                });
+
             modelBuilder.Entity("LeadDistribution.Domain.Entities.ClientBlobDeliveryConfig", b =>
                 {
                     b.HasOne("LeadDistribution.Domain.Entities.Client", "Client")
@@ -468,6 +538,8 @@ namespace LeadDistribution.Infrastructure.Migrations
 
             modelBuilder.Entity("LeadDistribution.Domain.Entities.Client", b =>
                 {
+                    b.Navigation("APIDeliveryConfig");
+
                     b.Navigation("BlobDeliveryConfig");
 
                     b.Navigation("EmailDeliveryConfig");
